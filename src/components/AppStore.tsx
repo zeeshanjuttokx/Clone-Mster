@@ -3,25 +3,34 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useStore } from '../store/useStore';
 import { AVAILABLE_APPS } from '../data/apps';
 import { Icon } from './ui/Icon';
-import { Plus, X } from 'lucide-react';
+import { Plus, X, Globe } from 'lucide-react';
 
 export const AppStore = () => {
   const { addClone } = useStore();
   const [selectedApp, setSelectedApp] = useState<string | null>(null);
   const [cloneName, setCloneName] = useState('');
   const [cloneColor, setCloneColor] = useState('');
+  const [customUrl, setCustomUrl] = useState('');
 
   const openCloneModal = (app: any) => {
     setSelectedApp(app.id);
-    setCloneName(`${app.name} Clone`);
+    setCloneName(app.id === 'custom' ? 'My Custom App' : `${app.name} Clone`);
     setCloneColor(app.color);
+    setCustomUrl('');
   };
 
   const handleCreateClone = () => {
     if (selectedApp && cloneName.trim()) {
-      addClone(selectedApp, cloneName.trim(), cloneColor);
+      if (selectedApp === 'custom' && !customUrl.trim()) return;
+      
+      addClone(
+        selectedApp, 
+        cloneName.trim(), 
+        cloneColor, 
+        selectedApp === 'custom' ? customUrl.trim() : undefined,
+        selectedApp === 'custom' ? 'Globe' : undefined
+      );
       setSelectedApp(null);
-      // Could show a toast here
     }
   };
 
@@ -30,11 +39,32 @@ export const AppStore = () => {
       <div className="mb-8">
         <h2 className="text-2xl font-bold mb-2">Available Apps</h2>
         <p className="text-gray-500 dark:text-gray-400">
-          Select an app to create a new isolated instance.
+          Select an app to create a new isolated instance, or add your own custom web app.
         </p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        {/* Custom App Card */}
+        <motion.div
+          whileHover={{ y: -4 }}
+          className="bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-900/10 dark:to-purple-900/10 border border-blue-200 dark:border-blue-800/50 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col items-center text-center"
+          onClick={() => openCloneModal({ id: 'custom', name: 'Custom App', color: '#8b5cf6' })}
+        >
+          <div 
+            className="w-16 h-16 rounded-2xl flex items-center justify-center mb-4 shadow-inner bg-white dark:bg-gray-900"
+          >
+            <Globe size={32} className="text-purple-500" />
+          </div>
+          <h3 className="font-semibold text-lg mb-1">Custom Web App</h3>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mb-4 truncate w-full">
+            Add any website URL
+          </p>
+          <button className="w-full py-2 bg-purple-100 hover:bg-purple-200 dark:bg-purple-900/30 dark:hover:bg-purple-900/50 text-purple-700 dark:text-purple-300 font-medium rounded-xl flex items-center justify-center transition-colors">
+            <Plus size={18} className="mr-1" />
+            Add Custom
+          </button>
+        </motion.div>
+
         {AVAILABLE_APPS.map((app) => (
           <motion.div
             whileHover={{ y: -4 }}
@@ -71,7 +101,9 @@ export const AppStore = () => {
               className="bg-white dark:bg-gray-900 rounded-2xl p-6 w-full max-w-md shadow-xl"
             >
               <div className="flex justify-between items-center mb-6">
-                <h3 className="text-xl font-bold">Create Clone</h3>
+                <h3 className="text-xl font-bold">
+                  {selectedApp === 'custom' ? 'Add Custom App' : 'Create Clone'}
+                </h3>
                 <button onClick={() => setSelectedApp(null)} className="p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full">
                   <X size={20} />
                 </button>
@@ -80,7 +112,7 @@ export const AppStore = () => {
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Clone Name
+                    App Name
                   </label>
                   <input
                     type="text"
@@ -89,10 +121,22 @@ export const AppStore = () => {
                     className="w-full px-4 py-2 bg-gray-50 dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all"
                     placeholder="e.g. Work Twitter"
                   />
-                  <p className="text-xs text-gray-500 mt-1">
-                    Give this clone a unique name to identify it easily.
-                  </p>
                 </div>
+
+                {selectedApp === 'custom' && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      Website URL
+                    </label>
+                    <input
+                      type="url"
+                      value={customUrl}
+                      onChange={(e) => setCustomUrl(e.target.value)}
+                      className="w-full px-4 py-2 bg-gray-50 dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                      placeholder="https://example.com"
+                    />
+                  </div>
+                )}
                 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -111,10 +155,10 @@ export const AppStore = () => {
                 
                 <button
                   onClick={handleCreateClone}
-                  disabled={!cloneName.trim()}
+                  disabled={!cloneName.trim() || (selectedApp === 'custom' && !customUrl.trim())}
                   className="w-full py-3 mt-4 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-medium rounded-xl transition-colors"
                 >
-                  Create Clone
+                  {selectedApp === 'custom' ? 'Add App' : 'Create Clone'}
                 </button>
               </div>
             </motion.div>

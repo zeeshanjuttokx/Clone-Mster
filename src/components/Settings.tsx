@@ -1,9 +1,11 @@
 import { useStore } from '../store/useStore';
-import { Moon, Sun, Monitor, Trash2, Shield, Info } from 'lucide-react';
+import { Moon, Sun, Monitor, Trash2, Shield, Info, Download, Smartphone } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { usePWAInstall } from '../hooks/usePWAInstall';
 
 export const Settings = () => {
   const { theme, setTheme, clones } = useStore();
+  const { isInstallable, install } = usePWAInstall();
 
   const handleClearData = () => {
     if (window.confirm('Are you sure you want to delete all clones and settings? This cannot be undone.')) {
@@ -26,6 +28,28 @@ export const Settings = () => {
           Manage your Clone Master preferences.
         </p>
       </div>
+
+      {isInstallable && (
+        <section className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl p-6 shadow-md text-white">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+              <h3 className="text-xl font-bold mb-1 flex items-center">
+                <Download className="w-5 h-5 mr-2" />
+                Install Clone Master
+              </h3>
+              <p className="text-blue-100 text-sm">
+                Install this app on your device for full-screen access, offline support, and a native app experience.
+              </p>
+            </div>
+            <button
+              onClick={install}
+              className="px-6 py-3 bg-white text-blue-600 hover:bg-blue-50 font-bold rounded-xl transition-colors whitespace-nowrap shadow-sm"
+            >
+              Add to Home Screen
+            </button>
+          </div>
+        </section>
+      )}
 
       <section className="bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 shadow-sm">
         <h3 className="text-lg font-semibold mb-4 flex items-center">
@@ -83,6 +107,31 @@ export const Settings = () => {
 
       <section className="bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 shadow-sm">
         <h3 className="text-lg font-semibold mb-4 flex items-center">
+          <Smartphone className="w-5 h-5 mr-2 text-orange-500" />
+          How to Install on Mobile
+        </h3>
+        <div className="space-y-4 text-sm text-gray-600 dark:text-gray-400">
+          <div className="p-4 bg-gray-50 dark:bg-gray-900 rounded-xl">
+            <h4 className="font-bold text-gray-900 dark:text-gray-100 mb-2">Chrome for Android</h4>
+            <ol className="list-decimal list-inside space-y-1">
+              <li>Tap the menu icon (3 dots in upper right-hand corner)</li>
+              <li>Tap <strong>Add to Home screen</strong> or <strong>Install app</strong></li>
+              <li>Follow the onscreen instructions</li>
+            </ol>
+          </div>
+          <div className="p-4 bg-gray-50 dark:bg-gray-900 rounded-xl">
+            <h4 className="font-bold text-gray-900 dark:text-gray-100 mb-2">Safari for iOS</h4>
+            <ol className="list-decimal list-inside space-y-1">
+              <li>Tap the Share button (square with an arrow pointing up)</li>
+              <li>Scroll down and tap <strong>Add to Home Screen</strong></li>
+              <li>Tap <strong>Add</strong> in the top right corner</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 shadow-sm">
+        <h3 className="text-lg font-semibold mb-4 flex items-center">
           <Info className="w-5 h-5 mr-2 text-purple-500" />
           About Clone Master
         </h3>
@@ -90,9 +139,6 @@ export const Settings = () => {
           Clone Master is a Progressive Web App (PWA) that allows you to manage multiple instances of your favorite web applications. 
           By creating clones, you can easily switch between different accounts for the same service without logging out.
         </p>
-        <div className="p-4 bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-300 rounded-xl text-sm">
-          <strong>Tip:</strong> Install this app to your home screen for the best experience. It works offline and provides a native-like feel.
-        </div>
       </section>
     </div>
   );

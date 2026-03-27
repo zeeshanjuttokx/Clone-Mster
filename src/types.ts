@@ -12,4 +12,6 @@ export interface ClonedApp {
   customName: string;
   createdAt: number;
   colorTint: string;
+  customUrl?: string;
+  customIcon?: string;
 }

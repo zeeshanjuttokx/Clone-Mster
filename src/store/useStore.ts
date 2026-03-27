@@ -8,9 +8,9 @@ interface StoreState {
   setTheme: (theme: 'light' | 'dark' | 'system') => void;
   
   clones: ClonedApp[];
-  addClone: (baseAppId: string, customName: string, colorTint: string) => void;
+  addClone: (baseAppId: string, customName: string, colorTint: string, customUrl?: string, customIcon?: string) => void;
   removeClone: (id: string) => void;
-  updateClone: (id: string, customName: string, colorTint: string) => void;
+  updateClone: (id: string, customName: string, colorTint: string, customUrl?: string) => void;
 }
 
 export const useStore = create<StoreState>()(
@@ -20,20 +20,22 @@ export const useStore = create<StoreState>()(
       setTheme: (theme) => set({ theme }),
       
       clones: [],
-      addClone: (baseAppId, customName, colorTint) => set((state) => ({
+      addClone: (baseAppId, customName, colorTint, customUrl, customIcon) => set((state) => ({
         clones: [...state.clones, {
           id: uuidv4(),
           baseAppId,
           customName,
           createdAt: Date.now(),
           colorTint,
+          customUrl,
+          customIcon,
         }]
       })),
       removeClone: (id) => set((state) => ({
         clones: state.clones.filter(c => c.id !== id)
       })),
-      updateClone: (id, customName, colorTint) => set((state) => ({
-        clones: state.clones.map(c => c.id === id ? { ...c, customName, colorTint } : c)
+      updateClone: (id, customName, colorTint, customUrl) => set((state) => ({
+        clones: state.clones.map(c => c.id === id ? { ...c, customName, colorTint, customUrl: customUrl || c.customUrl } : c)
       })),
     }),
     {

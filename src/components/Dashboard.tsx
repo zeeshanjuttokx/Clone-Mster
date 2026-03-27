@@ -10,6 +10,7 @@ export const Dashboard = () => {
   const [editingClone, setEditingClone] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
   const [editColor, setEditColor] = useState('');
+  const [editUrl, setEditUrl] = useState('');
 
   const handleLaunch = (url: string) => {
     // In a real PWA, we might use a window.open with specific features
@@ -21,11 +22,15 @@ export const Dashboard = () => {
     setEditingClone(clone.id);
     setEditName(clone.customName);
     setEditColor(clone.colorTint);
+    setEditUrl(clone.customUrl || '');
   };
 
   const saveEdit = () => {
     if (editingClone && editName.trim()) {
-      updateClone(editingClone, editName.trim(), editColor);
+      const clone = clones.find(c => c.id === editingClone);
+      if (clone?.baseAppId === 'custom' && !editUrl.trim()) return;
+      
+      updateClone(editingClone, editName.trim(), editColor, clone?.baseAppId === 'custom' ? editUrl.trim() : undefined);
       setEditingClone(null);
     }
   };
@@ -51,7 +56,11 @@ export const Dashboard = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         <AnimatePresence>
           {clones.map((clone) => {
-            const baseApp = AVAILABLE_APPS.find(a => a.id === clone.baseAppId);
+            const isCustom = clone.baseAppId === 'custom';
+            const baseApp = isCustom 
+              ? { name: 'Custom Web App', icon: clone.customIcon || 'Globe', url: clone.customUrl || '#' }
+              : AVAILABLE_APPS.find(a => a.id === clone.baseAppId);
+              
             if (!baseApp) return null;
 
             return (
@@ -90,8 +99,8 @@ export const Dashboard = () => {
                 <h3 className="font-semibold text-lg truncate" title={clone.customName}>
                   {clone.customName}
                 </h3>
-                <p className="text-sm text-gray-500 dark:text-gray-400 mb-6 truncate">
-                  {baseApp.name}
+                <p className="text-sm text-gray-500 dark:text-gray-400 mb-6 truncate" title={baseApp.url}>
+                  {isCustom ? baseApp.url : baseApp.name}
                 </p>
                 
                 <button
@@ -137,6 +146,21 @@ export const Dashboard = () => {
                     placeholder="e.g. Work Twitter"
                   />
                 </div>
+
+                {clones.find(c => c.id === editingClone)?.baseAppId === 'custom' && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      Website URL
+                    </label>
+                    <input
+                      type="url"
+                      value={editUrl}
+                      onChange={(e) => setEditUrl(e.target.value)}
+                      className="w-full px-4 py-2 bg-gray-50 dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                      placeholder="https://example.com"
+                    />
+                  </div>
+                )}
                 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -155,7 +179,7 @@ export const Dashboard = () => {
                 
                 <button
                   onClick={saveEdit}
-                  disabled={!editName.trim()}
+                  disabled={!editName.trim() || (clones.find(c => c.id === editingClone)?.baseAppId === 'custom' && !editUrl.trim())}
                   className="w-full py-3 mt-4 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-medium rounded-xl transition-colors"
                 >
                   Save Changes
