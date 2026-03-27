@@ -1,0 +1,5 @@
+{
+  "name": "Clone Master",
+  "description": "A web app to manage and launch multiple instances of your favorite web apps.",
+  "requestFramePermissions": []
+}
